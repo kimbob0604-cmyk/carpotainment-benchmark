@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CAR:POTAINMENT 공간 모드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shipped car head-unit, calm and confident; the demo is the whole page
+   IDEA: an engineering cutaway drawing that moves when the head-unit is touched
+   PICTURE: side cutaway + top plan of one SUV cabin, seats, glass, light, sound, air
+   COLOUR and TYPE: cabin black, KUVIC crimson #900000 with bright #FF5A66 accent, warm light; Pretendard/Noto Sans KR
+   LAYOUT: head-unit left, cutaway centre, counter and change log right; stacks below 1100px */
+:root{color-scheme:dark;--bg:#0c0c0e;--panel:#16161a;--line:#2a2a31;--ink:#f1f1f3;--mute:#9a9aa5;--main:#900000;--hi:#FF5A66;--warm:#FFB46B}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Pretendard,"Noto Sans KR","Apple SD Gothic Neo",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:2px solid var(--hi);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;padding:18px max(2vw,16px) 10px}
+header h1{margin:0;font-size:26px;font-weight:800;letter-spacing:.01em}
+header h1 b{color:var(--hi)}
+header p{margin:0;color:var(--mute);font-size:14px}
+.app{display:grid;grid-template-columns:330px minmax(0,1fr) 320px;gap:14px;padding:0 max(2vw,16px) 18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;position:relative}
+h2{margin:0 0 10px;font-size:13px;font-weight:600;color:var(--mute)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:16px}
+.seg button,.modes button,.chips button,.keys button,.tools button{border:1px solid var(--line);background:#1e1e24;border-radius:12px;min-height:44px}
+.seg button[aria-pressed=true]{background:var(--main);border-color:var(--hi)}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modes button{text-align:left;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.modes button span{font-size:13px;color:var(--mute)}
+.modes button b{font-size:17px}
+.modes button[aria-pressed=true]{background:linear-gradient(150deg,#5a0000,#900000);border-color:var(--hi)}
+.modes button[aria-pressed=true] span{color:#ffd9dc}
+.modes .reset{grid-column:span 2;min-height:40px;color:var(--mute)}
+.screen{margin-top:14px;padding:12px;border-radius:12px;background:#0f0f12;border:1px solid var(--line);font-size:14px;min-height:64px}
+.screen b{display:block;font-size:13px;color:var(--mute);font-weight:600}
+.voice{margin-top:14px}
+.vrow{display:flex;gap:6px}
+.vrow input{flex:1;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:#0f0f12;color:var(--ink);min-height:44px}
+.vrow button{border:1px solid var(--line);background:#1e1e24;border-radius:12px;min-width:48px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.chips button{min-height:36px;padding:0 10px;font-size:14px;border-radius:999px}
+.vmsg{font-size:13px;color:var(--mute);margin-top:6px;min-height:20px}
+.dead{position:absolute;inset:0;border-radius:16px;background:#050506;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;padding:20px;z-index:3}
+.dead b{font-size:18px}.dead span{color:var(--mute);font-size:14px}
+.broken .dead{display:flex}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.side,.top{position:relative;background:radial-gradient(120% 90% at 50% 40%,#1b1b21,#101013);border-radius:14px;border:1px solid var(--line)}
+.side svg,.top svg{display:block;width:100%;height:auto}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.keys{display:flex;gap:10px;align-items:center;margin-top:12px;flex-wrap:wrap}
+.keys button{min-width:118px;min-height:52px;border-radius:10px;background:linear-gradient(#2c2c33,#18181c);border:1px solid #3a3a44;box-shadow:0 3px 0 #000,inset 0 1px 0 #44444f;font-weight:600}
+.keys button:active{transform:translateY(2px);box-shadow:0 1px 0 #000}
+.keys small{color:var(--mute);font-size:13px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.tools button{padding:0 12px;font-size:14px}
+.tools button[aria-pressed=true]{border-color:var(--hi);color:var(--hi)}
+.air{margin-top:12px;border:1px dashed #3a3a44;border-radius:12px;min-height:64px;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px;user-select:none;text-align:center;padding:8px;transition:background .3s}
+.air.hit{background:#2a0a0d;color:#fff}
+.count{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.count div{background:#0f0f12;border-radius:12px;padding:10px 12px}
+.count b{display:block;font-size:34px;line-height:1.1;font-weight:800}
+.count span{font-size:13px;color:var(--mute)}
+.count .big b{color:var(--hi)}
+.count label{grid-column:span 2;font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.count input{width:80px;font-size:16px;padding:6px 8px;border-radius:8px;border:1px solid var(--line);background:#0f0f12;color:var(--ink)}
+.log{list-style:none;margin:0;padding:0;max-height:520px;overflow:auto}
+.log li{display:grid;grid-template-columns:62px minmax(0,1fr);gap:8px;padding:7px 0;border-bottom:1px solid #222228;font-size:14px;animation:in .35s ease}
+.log li em{font-style:normal;font-size:12px;color:#ffd9dc;background:#3d0000;border-radius:6px;padding:2px 6px;align-self:start;text-align:center}
+.log li.sys em{background:#26262c;color:var(--mute)}
+.log .empty{display:block;color:var(--mute);border:0}
+@keyframes in{from{opacity:0;transform:translateX(8px)}}
+.confirm{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#fff;color:#111;border-radius:18px;padding:16px 18px;box-shadow:0 18px 60px #000a;display:none;gap:14px;align-items:center;z-index:9;width:min(520px,92vw)}
+.confirm.on{display:flex}
+.confirm p{margin:0;flex:1;font-size:17px;font-weight:600}
+.confirm small{display:block;font-weight:400;color:#555;font-size:13px}
+.confirm button{border:0;border-radius:12px;min-height:44px;padding:0 16px;font-weight:700}
+.confirm .yes{background:var(--main);color:#fff}.confirm .no{background:#eee}
+.ring{fill:none;stroke-width:2;opacity:0}
+.on .ring{animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:.9;r:8}100%{opacity:0;r:30}}
+.mv{transition:transform .8s cubic-bezier(.4,.1,.2,1),opacity .6s,fill .6s,fill-opacity .6s,stroke .6s,height .8s,y .8s;transform-box:view-box}
+.air-flow{stroke-dasharray:6 8;animation:flow 1.2s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-28}}
+footer{padding:0 max(2vw,16px) 24px;color:var(--mute);font-size:13px}
+@media(max-width:1100px){.app{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.keys button{min-width:96px}header h1{font-size:22px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>CAR<b>:</b>POTAINMENT 공간 모드</h1>
+  <p>버튼 하나로 차 안 전체가 바뀝니다 · 완전 자율주행(L4) 가정 · 우리 조 제안값(실제 차량 사양 아님)</p>
+</header>
+
+<div class="app">
+  <section class="card" id="unit" aria-label="차량 화면">
+    <div class="dead" aria-live="polite"><b>화면 응답 없음</b><span>아래 하드키(모드 · 되돌리기 · 볼륨 존)로 계속 조작할 수 있습니다</span></div>
+    <h2>누가 타나요</h2>
+    <div class="seg" id="themes"></div>
+    <h2>모드</h2>
+    <div class="modes" id="modes"></div>
+    <div class="screen" id="screen"><b>차량 화면</b><span>모드를 고르세요</span></div>
+    <div class="voice">
+      <h2>음성 명령</h2>
+      <form class="vrow" id="vform">
+        <input id="vtext" placeholder="예: 창문 올려줘" autocomplete="off" aria-label="음성 명령 입력">
+        <button type="button" id="mic" title="말하기" aria-label="말하기">🎙</button>
+        <button type="submit" aria-label="보내기">↵</button>
+      </form>
+      <div class="chips" id="chips"></div>
+      <div class="vmsg" id="vmsg"></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="stage">
+      <div class="side" id="sideWrap">
+        <svg id="side" viewBox="40 78 770 250" role="img" aria-label="차량 측면 단면도"></svg>
+      </div>
+      <div class="top">
+        <svg id="top" viewBox="40 8 770 210" role="img" aria-label="차량 평면도"></svg>
+      </div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div class="keys">
+      <button id="kMode">① 모드 ▸</button>
+      <button id="kUndo">② 되돌리기</button>
+      <button id="kVol">③ 볼륨 존</button>
+      <small>화면 밖 실물 버튼 · 키보드 1 · 2 · 3</small>
+      <div class="tools">
+        <button id="breakBtn" aria-pressed="false">화면 고장 시뮬레이션</button>
+      </div>
+    </div>
+    <div class="air" id="air">Air swipe: 누르지 않고 이 칸을 좌→우로 빠르게 지나가면 다음 모드 · 가운데서 1초 머물면 Air tap(실행 확인)</div>
+  </section>
+
+  <aside class="card">
+    <h2>조작 횟수</h2>
+    <div class="count">
+      <div class="big"><b id="nTap">0</b><span>이번 조작(탭·명령)</span></div>
+      <div><b id="nChg">0</b><span>그 조작으로 바뀐 항목<br>= 따로 했다면 최소 횟수</span></div>
+      <label>기존 차량 메뉴 단계(답사 영상에서 센 값) <input id="nOld" inputmode="numeric" placeholder="입력"></label>
+    </div>
+    <h2 style="margin-top:16px">바뀐 것</h2>
+    <ul class="log" id="log"><li class="empty">모드를 누르면 바뀐 장치가 순서대로 찍힙니다</li></ul>
+  </aside>
+</div>
+
+<div class="confirm" id="confirm" role="dialog" aria-live="assertive">
+  <p id="cq">창문을 닫을까요?<small id="cs">3초 뒤 실행</small></p>
+  <button class="no" id="cNo">취소</button><button class="yes" id="cYes">실행</button>
+</div>
+
+<footer>중국뉴미디어문화II 카포테인먼트 조 · 답사(벤츠·현대·테슬라·지커)에서 나온 불만을 하드키, 실행 전 확인 카드, 1탭 모드로 풀어 본 시연입니다. 마이크는 브라우저가 허용할 때만 동작하며, 안 되면 입력창과 버튼으로 같은 흐름을 씁니다.</footer>
+
+<script>
+{
+const CFG = {"note": "시연 서비스(demo/index.html)와 덱 27쪽이 함께 읽는 모드 정의. 실제 차량 사양이 아니라 우리 조의 제안값.", "themes": [{"id": "solo", "name": "혼자", "seats": ["FL"], "zone": "driver", "zoneName": "운전석", "mood": "#FF5A66", "rotateFront": false, "line": "운전석 한 자리만 바뀜, 음향은 운전석 존"}, {"id": "couple", "name": "연인", "seats": ["FL", "FR"], "zone": "front", "zoneName": "1열", "mood": "#F783AC", "rotateFront": false, "line": "1열 두 자리가 함께 바뀜, 음향은 1열 존"}, {"id": "family", "name": "가족", "seats": ["FL", "FR", "RL", "RR"], "zone": "all", "zoneName": "전체", "mood": "#FFC94D", "rotateFront": true, "line": "영화관 모드에서 1열이 뒤로 돌아 마주 앉음, 2열은 좌석별 콘텐츠"}], "modes": [{"id": "sleep", "name": "수면", "hint": "타이머 · 알림 최소화", "basis": "지커 웰니스 모드, 벤츠 마사지(답사)", "set": {"recline": 35, "slide": 0, "rotate": false, "rearFlat": false, "massage": "웨이브 약", "glass": 85, "pattern": false, "light": {"color": "#FFB46B", "level": 10, "label": "2,700K 10%"}, "display": false, "audio": {"label": "수면 사운드", "vol": 2}, "climate": {"temp": 24, "fan": 1, "recirc": true}, "windows": "closed", "sunroof": "closed", "mirrors": false, "screen": "30분 타이머 · 알림 끔"}, "summary": {"시트": "리클라이닝 35° · 마사지", "조명": "2,700K 10%", "유리": "불투명 85%", "음향": "수면 사운드", "공조·차체": "24℃ 내기 순환 · 창문 닫힘", "화면": "타이머 · 알림 끔"}}, {"id": "cinema", "name": "영화관", "hint": "폴더블 화면 · 좌석별 콘텐츠", "basis": "테슬라 영화관, 좌석 이동 아이디어(11/22)", "set": {"recline": 15, "slide": 30, "rotate": true, "rearFlat": false, "massage": "끔", "glass": 100, "pattern": false, "light": {"color": "#4C6EF5", "level": 5, "label": "블루 5%"}, "display": true, "audio": {"label": "공간 음향", "vol": 6}, "climate": {"temp": 22, "fan": 1, "recirc": true}, "windows": "closed", "sunroof": "closed", "mirrors": false, "screen": "좌석별 콘텐츠 재생"}, "summary": {"시트": "뒤로 이동 · 가족은 1열 회전", "조명": "블루 5%", "유리": "암전 100%", "음향": "공간 음향", "공조·차체": "22℃ · 창문 닫힘", "화면": "폴더블 화면 펼침"}}, {"id": "camp", "name": "캠핑", "hint": "2열 평탄화 · 공조 유지", "basis": "지커 캠핑 모드(답사)", "set": {"recline": 10, "slide": 0, "rotate": false, "rearFlat": true, "massage": "끔", "glass": 40, "pattern": false, "light": {"color": "#FFD8A8", "level": 45, "label": "3,000K 45%"}, "display": false, "audio": {"label": "캠핑 플레이리스트", "vol": 4}, "climate": {"temp": 21, "fan": 2, "recirc": false}, "windows": "vent", "sunroof": "closed", "mirrors": false, "screen": "공조 유지 중 · 전력 사용 표시"}, "summary": {"시트": "2열 접어 평평하게", "조명": "3,000K 45% 유지", "유리": "반투명 40%", "음향": "플레이리스트", "공조·차체": "공조 유지 · 창문 환기", "화면": "전력 사용 표시"}}, {"id": "wash", "name": "세차", "hint": "창문 · 미러 · 와이퍼 한 번에", "basis": "지커 세차 모드(답사)", "set": {"recline": 0, "slide": 0, "rotate": false, "rearFlat": false, "massage": "끔", "glass": 0, "pattern": false, "light": {"color": "#F1F3F5", "level": 30, "label": "기본 30%"}, "display": false, "audio": {"label": "세차 단계 안내", "vol": 3}, "climate": {"temp": 22, "fan": 1, "recirc": true}, "windows": "closed", "sunroof": "closed", "mirrors": true, "screen": "창문 ✓ 선루프 ✓ 미러 ✓ 와이퍼 정지 ✓"}, "summary": {"시트": "그대로", "조명": "기본", "유리": "투명", "음향": "단계 안내", "공조·차체": "창문·선루프 닫힘 · 미러 접힘 · 와이퍼 정지", "화면": "체크리스트"}}, {"id": "mood", "name": "분위기", "hint": "매직글라스 패턴 · 무드 조명", "basis": "매직글라스 아이디어(11/22)", "set": {"recline": 10, "slide": 0, "rotate": false, "rearFlat": false, "massage": "끔", "glass": 60, "pattern": true, "light": {"color": "theme", "level": 60, "label": "테마 색 60%"}, "display": false, "audio": {"label": "무드 사운드", "vol": 4}, "climate": {"temp": 22, "fan": 1, "recirc": false}, "windows": "closed", "sunroof": "closed", "mirrors": false, "screen": "테마 화면"}, "summary": {"시트": "살짝 리클라이닝", "조명": "테마 색 60%", "유리": "매직글라스 패턴", "음향": "무드 사운드", "공조·차체": "22℃", "화면": "테마 화면"}}], "fixes": [{"pain": "물리 버튼 부재, 화면 고장 시 조작 불가(벤츠·테슬라·지커)", "fix": "하드키 3개: 모드 · 되돌리기 · 볼륨 존 (키보드 1·2·3)"}, {"pain": "메뉴가 깊고 경로가 많음(지커)", "fix": "모드 1탭 실행 + 바뀐 것 로그 + 한 번에 되돌리기"}, {"pain": "음성 인식 부정확(현대 Gleo, 지커)", "fix": "실행 전 확인 카드, 3초 뒤 실행 · 언제든 취소"}, {"pain": "터치만 됨", "fix": "Air tap · Air swipe(누르지 않고 지나가기)"}]};
+const $ = s => document.querySelector(s);
+const NS = 'http://www.w3.org/2000/svg';
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const BASE = {theme:'family', mode:null, recline:0, slide:0, rotate:false, rearFlat:false, massage:'끔',
+  glass:0, pattern:false, light:{color:'#FFE3BF', level:30, label:'기본 30%'}, display:false,
+  audio:{label:'라디오', vol:4}, zone:'all', climate:{temp:22, fan:1, recirc:false},
+  windows:'open', sunroof:'closed', mirrors:false, screen:'대기'};
+let S = structuredClone(BASE);
+const hist = [];
+let taps = 0, changed = 0, pending = null, timer = null, queue = [];
+
+const theme = () => CFG.themes.find(t => t.id === S.theme);
+const ZONES = ['driver','front','rear','all'];
+const ZNAME = {driver:'운전석', front:'1열', rear:'2열', all:'전체'};
+
+/* ---------- drawing ---------- */
+function el(tag, attrs, parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);parent&&parent.appendChild(e);return e;}
+function seatSide(g, px, id){
+  // px = pivot x (cushion back edge), pivot y 236
+  const s = el('g',{id, class:'mv'}, g);
+  el('rect',{x:px-62,y:228,width:66,height:14,rx:5,fill:'#3a3a44'}, s);
+  const back = el('g',{id:id+'b', class:'mv', style:`transform-origin:${px}px 236px`}, s);
+  el('rect',{x:px-4,y:166,width:15,height:72,rx:6,fill:'#4a4a56'}, back);
+  el('rect',{x:px-3,y:150,width:13,height:14,rx:4,fill:'#4a4a56'}, back);
+  el('rect',{x:px-56,y:242,width:10,height:10,fill:'#26262c'}, s);
+  return s;
+}
+function buildSide(){
+  const sv = $('#side');
+  sv.innerHTML = `<defs>
+    <filter id="glow" x="-20%" y="-200%" width="140%" height="500%"><feGaussianBlur stdDeviation="5"/></filter>
+    <pattern id="mg" width="14" height="14" patternUnits="userSpaceOnUse"><circle cx="7" cy="7" r="2.4" fill="#fff" fill-opacity=".55"/></pattern>
+    <linearGradient id="body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3a42"/><stop offset="1" stop-color="#1d1d22"/></linearGradient>
+    <clipPath id="cabin"><path d="M262 186 L356 116 L560 112 L668 182 L700 252 L250 252 Z"/></clipPath>
+  </defs>`;
+  el('ellipse',{cx:420,cy:304,rx:360,ry:10,fill:'#000',opacity:.6},sv);
+  el('path',{d:'M58 252 Q58 206 112 198 L252 186 Q300 122 360 108 L566 104 Q640 110 694 176 L764 190 Q792 198 792 238 L792 262 Q792 274 778 274 L72 274 Q58 274 58 262 Z',fill:'url(#body)',stroke:'#55555f','stroke-width':1.5},sv);
+  // glass
+  el('path',{id:'gFront',class:'mv',d:'M268 184 L358 120 L462 117 L462 184 Z',fill:'#9fc4e8'},sv);
+  el('path',{id:'gRear',class:'mv',d:'M478 184 L478 117 L556 116 L652 180 Z',fill:'#9fc4e8'},sv);
+  el('path',{id:'pFront',class:'mv',d:'M268 184 L358 120 L462 117 L462 184 Z',fill:'url(#mg)',opacity:0},sv);
+  el('path',{id:'pRear',class:'mv',d:'M478 184 L478 117 L556 116 L652 180 Z',fill:'url(#mg)',opacity:0},sv);
+  el('rect',{id:'winGap',class:'mv',x:372,y:121,width:88,height:16,fill:'#101013',opacity:0},sv);
+  el('rect',{id:'winGap2',class:'mv',x:480,y:120,width:72,height:16,fill:'#101013',opacity:0},sv);
+  el('rect',{x:462,y:112,width:16,height:76,fill:'#2b2b32'},sv);
+  // sunroof
+  el('rect',{x:400,y:103,width:120,height:6,rx:2,fill:'#9fc4e8',opacity:.8},sv);
+  el('rect',{id:'roofCover',class:'mv',x:400,y:103,width:120,height:6,rx:2,fill:'#2b2b32',style:'transform-origin:400px 106px'},sv);
+  // interior (clipped)
+  const cab = el('g',{'clip-path':'url(#cabin)'},sv);
+  el('rect',{x:250,y:110,width:460,height:150,fill:'#0d0d10',opacity:.55},cab);
+  el('line',{id:'amb',class:'mv',x1:280,y1:194,x2:660,y2:194,stroke:'#FFE3BF','stroke-width':8,filter:'url(#glow)'},cab);
+  el('line',{id:'amb2',class:'mv',x1:280,y1:194,x2:660,y2:194,stroke:'#FFE3BF','stroke-width':2},cab);
+  el('path',{d:'M262 200 Q300 196 318 214 L318 246 L262 246 Z',fill:'#2a2a31'},cab); // dash
+  const front = el('g',{id:'frontRow',class:'mv'},cab); seatSide(front,410,'sF');
+  const rear = el('g',{id:'rearRow'},cab); seatSide(rear,612,'sR');
+  el('rect',{id:'disp',class:'mv',x:440,y:118,width:58,height:0,rx:3,fill:'#0b0b0d',stroke:'#FF5A66','stroke-width':1.5},cab);
+  el('rect',{id:'dispGlow',class:'mv',x:444,y:122,width:50,height:0,fill:'#4C6EF5',opacity:.7},cab);
+  [['air1','M318 214 C360 200 380 222 420 206'],['air2','M318 222 C370 214 400 236 450 220']].forEach(([id,d])=>el('path',{id,d,class:'air-flow mv',fill:'none',stroke:'#7dd3fc','stroke-width':2,opacity:.6},cab));
+  [['spF',330,236],['spR',650,236],['spT',470,130]].forEach(([id,x,y])=>{const g=el('g',{id},sv);el('circle',{cx:x,cy:y,r:5,fill:'#FF5A66'},g);el('circle',{cx:x,cy:y,r:8,class:'ring',stroke:'#FF5A66'},g);});
+  // mirror + wheels
+  el('path',{id:'mirror',class:'mv',d:'M286 182 l-26 -2 l0 10 l24 2 z',fill:'#4a4a56',style:'transform-origin:286px 186px'},sv);
+  [180,652].forEach(x=>{el('circle',{cx:x,cy:274,r:38,fill:'#0b0b0d',stroke:'#3a3a44','stroke-width':6},sv);el('circle',{cx:x,cy:274,r:14,fill:'#2b2b32'},sv);});
+  // labels
+  [[300,96,'매직글라스'],[468,90,'선루프 · 천장 화면'],[700,206,'2열'],[98,236,'공조']].forEach(([x,y,t])=>{const tx=el('text',{x,y,fill:'#9a9aa5','font-size':13,'text-anchor':'middle'},sv);tx.textContent=t;});
+  const tl=el('text',{x:410,y:322,fill:'#9a9aa5','font-size':13,'text-anchor':'middle',id:'sideCap'},sv);tl.textContent='측면 단면';
+}
+function buildTop(){
+  const sv=$('#top');
+  sv.innerHTML='';
+  el('rect',{x:70,y:22,width:720,height:180,rx:84,fill:'#24242a',stroke:'#55555f','stroke-width':1.5},sv);
+  el('rect',{id:'tGlass',class:'mv',x:222,y:40,width:430,height:144,rx:34,fill:'none',stroke:'#9fc4e8','stroke-width':7},sv);
+  el('rect',{x:232,y:50,width:410,height:124,rx:26,fill:'#121216'},sv);
+  el('rect',{id:'zone',class:'mv',x:330,y:52,width:296,height:120,rx:16,fill:'#FF5A66',opacity:.14},sv);
+  const pos={FL:[338,118],FR:[338,64],RL:[550,118],RR:[550,64]};
+  for(const k in pos){const [x,y]=pos[k];
+    const g=el('g',{id:'t'+k,class:'mv',style:`transform-origin:${x+27}px ${y+21}px`},sv);
+    el('rect',{x,y,width:54,height:42,rx:9,fill:'#4a4a56'},g);
+    el('rect',{x:x+42,y:y+3,width:10,height:36,rx:4,fill:'#6a6a78'},g);
+    el('rect',{id:'scr'+k,class:'mv',x:x-12,y:y+6,width:5,height:30,rx:2,fill:'#4C6EF5',opacity:0},g);
+  }
+  el('rect',{id:'tDisp',class:'mv',x:452,y:58,width:0,height:108,rx:3,fill:'#0b0b0d',stroke:'#FF5A66','stroke-width':1.5},sv);
+  [[110,116,'앞'],[290,146,'운전석'],[700,116,'뒤']].forEach(([x,y,t])=>el('text',{x,y,fill:'#9a9aa5','font-size':13,'text-anchor':'middle'},sv).textContent=t);
+  el('text',{x:425,y:216,fill:'#9a9aa5','font-size':13,'text-anchor':'middle'},sv).textContent='위에서 본 평면도';
+}
+
+/* ---------- render ---------- */
+function lightColor(){return S.light.color==='theme'?theme().mood:S.light.color;}
+function render(){
+  const t=theme(), occ=t.seats, lc=lightColor(), on=v=>v?1:0;
+  // side
+  ['#gFront','#gRear'].forEach(id=>{const g=$(id);g.setAttribute('fill', S.glass>=50?'#15151b':'#9fc4e8');g.style.opacity = S.glass>=50 ? .25+S.glass/100*.7 : .55 - S.glass/200;});
+  ['#pFront','#pRear'].forEach(id=>$(id).style.opacity=on(S.pattern));
+  $('#winGap').style.opacity = $('#winGap2').style.opacity = S.windows==='closed'?0:(S.windows==='vent'?.7:1);
+  $('#winGap').setAttribute('height', S.windows==='vent'?7:16); $('#winGap2').setAttribute('height', S.windows==='vent'?7:16);
+  $('#roofCover').style.transform = S.sunroof==='open'?'scaleX(.15)':'none';
+  ['#amb','#amb2'].forEach(id=>{const a=$(id);a.setAttribute('stroke',lc);a.style.opacity=.15+S.light.level/100*.85;});
+  const anyFront = occ.some(k=>k[0]==='F'), anyRear = occ.some(k=>k[0]==='R');
+  const rot = S.rotate && t.rotateFront;
+  $('#frontRow').style.transform = rot ? 'translate(386px,0) scale(-1,1) translate(-386px,0)' : `translateX(${S.slide*(anyFront?1:0)}px)`;
+  $('#sFb').style.transform = `rotate(${anyFront?S.recline:0}deg)`;
+  $('#sRb').style.transform = S.rearFlat ? 'rotate(-84deg) translate(-6px,4px)' : `rotate(${anyRear?S.recline:0}deg)`;
+  $('#disp').setAttribute('height', S.display?62:0); $('#dispGlow').setAttribute('height', S.display?54:0);
+  $('#dispGlow').setAttribute('fill', lc);
+  ['#air1','#air2'].forEach(id=>$(id).style.opacity = S.climate.fan? .25+S.climate.fan*.22 : 0);
+  $('#mirror').style.transform = S.mirrors?'rotate(-60deg)':'none';
+  const z=S.zone;
+  $('#spF').classList.toggle('on', ['driver','front','all'].includes(z) && S.audio.vol>0);
+  $('#spR').classList.toggle('on', ['rear','all'].includes(z) && S.audio.vol>0);
+  $('#spT').classList.toggle('on', S.mode==='cinema' && S.audio.vol>0);
+  // top
+  $('#tGlass').setAttribute('stroke', S.glass>=50?'#3a3a48':'#9fc4e8');
+  for(const k of ['FL','FR','RL','RR']){const g=$('#t'+k);const o=occ.includes(k);
+    g.style.opacity=o?1:.28;
+    const r=(rot&&k[0]==='F')?'rotate(180deg)':'none';
+    const sl = (!rot && k[0]==='F' && o) ? ` translateX(${S.slide/2}px)` : '';
+    g.style.transform=(r==='none'?'':r)+sl || 'none';
+    $('#scr'+k).style.opacity = (S.mode==='cinema' && o && (k[0]==='R' || !rot))?1:0;
+  }
+  $('#tDisp').setAttribute('width', S.display?8:0);
+  const zr={driver:[328,110,74,58],front:[326,54,92,116],rear:[538,54,92,116],all:[326,54,304,116]}[z];
+  const zEl=$('#zone'); ['x','y','width','height'].forEach((a,i)=>zEl.setAttribute(a,zr[i])); zEl.setAttribute('fill',lc);
+  // UI
+  document.querySelectorAll('#themes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.theme));
+  document.querySelectorAll('#modes button[data-id]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===S.mode));
+  const m=CFG.modes.find(m=>m.id===S.mode);
+  $('#screen').innerHTML=`<b>차량 화면 · ${esc(t.name)}${m?' · '+esc(m.name):''}</b><span>${esc(S.screen)} · 음향 ${esc(S.audio.label)} (${esc(ZNAME[S.zone])}, ${S.audio.vol})</span>`;
+  $('#legend').innerHTML=[['조명',lc,S.light.label],['유리',S.glass>=50?'#3a3a48':'#9fc4e8',S.pattern?'매직글라스 패턴':'불투명 '+S.glass+'%'],['음향','#FF5A66',ZNAME[S.zone]+' 존'],['공조','#7dd3fc',S.climate.temp+'℃'+(S.climate.recirc?' 내기':'')]]
+    .map(([k,c,v])=>`<span><i style="background:${c}"></i>${k} · ${esc(v)}</span>`).join('');
+  $('#nTap').textContent=taps; $('#nChg').textContent=changed;
+}
+
+/* ---------- changes ---------- */
+function stamp(){const d=new Date();return d.toTimeString().slice(0,8);}
+function log(cat,text,sys){const L=$('#log');L.querySelector('.empty')?.remove();const li=document.createElement('li');if(sys)li.className='sys';li.innerHTML=`<em>${esc(cat)}</em><span>${esc(text)}</span>`;L.prepend(li);}
+function seatsText(){const t=theme();return t.seats.length===1?'운전석':t.seats.length===2?'1열 2석':'4석';}
+function diff(target){
+  const t=theme(), out=[], cur=S;
+  const push=(cat,txt,fn)=>out.push({cat,txt,fn});
+  if(target.recline!==cur.recline) push('시트',`${seatsText()} 리클라이닝 ${cur.recline}° → ${target.recline}°`,s=>s.recline=target.recline);
+  if(target.slide!==cur.slide && !(target.rotate&&t.rotateFront)) push('시트',`1열 ${target.slide?'뒤로 '+target.slide+'mm 이동':'원위치'}`,s=>s.slide=target.slide);
+  const rot=target.rotate&&t.rotateFront, crot=cur.rotate&&t.rotateFront;
+  if(rot!==crot) push('시트',rot?'1열 180° 회전 → 2열과 마주 보기':'1열 정면으로 복귀',s=>s.rotate=target.rotate);
+  else if(target.rotate!==cur.rotate) out.push({cat:'',txt:'',fn:s=>s.rotate=target.rotate,silent:true});
+  if(target.rearFlat!==cur.rearFlat) push('시트',target.rearFlat?'2열 등받이 접기 → 평평한 바닥':'2열 등받이 세우기',s=>s.rearFlat=target.rearFlat);
+  if(target.massage!==cur.massage) push('시트',`마사지 ${target.massage}`,s=>s.massage=target.massage);
+  if(target.light.label!==cur.light.label||target.light.color!==cur.light.color) push('조명',`앰비언트 ${cur.light.label} → ${target.light.label}`,s=>s.light=structuredClone(target.light));
+  if(target.glass!==cur.glass) push('유리',`매직글라스 불투명 ${cur.glass}% → ${target.glass}%`,s=>s.glass=target.glass);
+  if(target.pattern!==cur.pattern) push('유리',target.pattern?'매직글라스 패턴 켬':'패턴 끔',s=>s.pattern=target.pattern);
+  if(target.windows!==cur.windows) push('차체',{closed:'창문 닫힘',open:'창문 열림',vent:'창문 환기 틈'}[target.windows],s=>s.windows=target.windows);
+  if(target.sunroof!==cur.sunroof) push('차체',target.sunroof==='closed'?'선루프 닫힘':'선루프 열림',s=>s.sunroof=target.sunroof);
+  if(target.mirrors!==cur.mirrors) push('차체',target.mirrors?'사이드미러 접힘 · 와이퍼 정지':'사이드미러 펼침',s=>s.mirrors=target.mirrors);
+  if(target.display!==cur.display) push('화면',target.display?'천장 폴더블 화면 펼침':'폴더블 화면 접힘',s=>s.display=target.display);
+  if(target.audio.label!==cur.audio.label||target.audio.vol!==cur.audio.vol) push('음향',`${target.audio.label} · ${t.zoneName} 존 · 볼륨 ${target.audio.vol}`,s=>{s.audio=structuredClone(target.audio);s.zone=t.zone;});
+  const c=target.climate, cc=cur.climate;
+  if(c.temp!==cc.temp||c.fan!==cc.fan||c.recirc!==cc.recirc) push('공조',`${c.temp}℃ · 바람 ${c.fan}단${c.recirc?' · 내기 순환':''}`,s=>s.climate=structuredClone(c));
+  if(target.screen!==cur.screen) push('화면',target.screen,s=>s.screen=target.screen);
+  return out;
+}
+function run(steps, label){
+  clearTimeout(timer); queue=[];
+  hist.push(structuredClone(S)); if(hist.length>30) hist.shift();
+  taps++; const real=steps.filter(s=>!s.silent); changed=real.length;
+  log('실행',label+(real.length?` · ${real.length}개 항목`:' · 이미 같은 상태'),true);
+  queue=steps.slice(); render(); step();
+}
+function step(){const s=queue.shift(); if(!s) return; s.fn(S); if(!s.silent) log(s.cat,s.txt); render(); timer=setTimeout(step, s.silent?0:380);}
+function applyMode(id, via){
+  const m=CFG.modes.find(m=>m.id===id); if(!m) return;
+  const target={...structuredClone(m.set)};
+  const steps=diff(target); steps.push({silent:true,fn:s=>s.mode=id});
+  run(steps, `${theme().name} · ${m.name} 모드${via?' ('+via+')':''}`);
+}
+function undo(){
+  clearTimeout(timer); queue=[];
+  const prev=hist.pop(); if(!prev){log('되돌리기','되돌릴 조작이 없습니다',true);return;}
+  S=prev; taps++; changed=1; log('되돌리기','직전 조작 전체를 한 번에 취소',true); render();
+}
+function cycleZone(){
+  const i=(ZONES.indexOf(S.zone)+1)%ZONES.length; hist.push(structuredClone(S));
+  S.zone=ZONES[i]; taps++; changed=1; log('음향',`볼륨 존 → ${ZNAME[S.zone]}`); render();
+}
+
+/* ---------- voice + confirm ---------- */
+const INTENTS=[
+  {re:/창문.*(올려|닫)|창.*닫/, q:'창문을 닫을까요?', act:()=>({steps:[{cat:'차체',txt:'창문 닫힘',fn:s=>s.windows='closed'}],label:'음성: 창문 닫기'})},
+  {re:/창문.*(내려|열)/, q:'창문을 열까요?', act:()=>({steps:[{cat:'차체',txt:'창문 열림',fn:s=>s.windows='open'}],label:'음성: 창문 열기'})},
+  {re:/영화|넷플|극장/, q:'영화관 모드로 바꿀까요?', mode:'cinema'},
+  {re:/잘|졸려|수면|쉬고/, q:'수면 모드로 바꿀까요?', mode:'sleep'},
+  {re:/캠핑|차박/, q:'캠핑 모드로 바꿀까요?', mode:'camp'},
+  {re:/세차/, q:'세차 모드로 바꿀까요?', mode:'wash'},
+  {re:/분위기|무드|데이트/, q:'분위기 모드로 바꿀까요?', mode:'mood'},
+  {re:/추워|춥|따뜻/, q:'실내 온도를 2℃ 올릴까요?', act:()=>({steps:[{cat:'공조',txt:`${S.climate.temp}℃ → ${S.climate.temp+2}℃`,fn:s=>s.climate={...s.climate,temp:s.climate.temp+2}}],label:'음성: 온도 올리기'})},
+  {re:/더워|덥|시원/, q:'실내 온도를 2℃ 내릴까요?', act:()=>({steps:[{cat:'공조',txt:`${S.climate.temp}℃ → ${S.climate.temp-2}℃`,fn:s=>s.climate={...s.climate,temp:s.climate.temp-2}}],label:'음성: 온도 내리기'})},
+];
+function hear(text){
+  text=(text||'').trim(); if(!text) return;
+  const it=INTENTS.find(i=>i.re.test(text));
+  if(!it){$('#vmsg').textContent=`"${text}": 알아듣지 못했어요. 실행하지 않았습니다.`;log('음성',`"${text}" 미인식 → 실행 안 함`,true);return;}
+  $('#vmsg').textContent=`들은 말: "${text}"`;
+  ask(it.q, ()=> it.mode ? applyMode(it.mode,'음성') : (()=>{const a=it.act();run(a.steps,a.label);})());
+}
+function ask(q, go){
+  clearInterval(pending?.iv); let n=3;
+  $('#cq').firstChild.textContent=q; $('#cs').textContent=`${n}초 뒤 실행 · 취소하면 아무것도 바뀌지 않음`;
+  $('#confirm').classList.add('on');
+  pending={go, iv:setInterval(()=>{n--; if(n<=0){done(true);}else $('#cs').textContent=`${n}초 뒤 실행 · 취소하면 아무것도 바뀌지 않음`;},1000)};
+}
+function done(ok){ if(!pending) return; clearInterval(pending.iv); const g=pending.go; pending=null; $('#confirm').classList.remove('on'); if(ok) g(); else log('음성','확인 카드에서 취소 → 실행 안 함',true); }
+$('#cYes').onclick=()=>done(true); $('#cNo').onclick=()=>done(false);
+$('#vform').onsubmit=e=>{e.preventDefault();hear($('#vtext').value);$('#vtext').value='';};
+['창문 올려줘','영화 보여줘','잠깐 잘래','세차할 거야','분위기 바꿔줘','추워'].forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>hear(t);$('#chips').appendChild(b);});
+$('#mic').onclick=()=>{
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R){$('#vmsg').textContent='이 브라우저는 음성 인식을 지원하지 않아요. 입력창이나 버튼을 쓰세요.';return;}
+  try{const r=new R();r.lang='ko-KR';r.interimResults=false;r.onresult=e=>hear(e.results[0][0].transcript);
+    r.onerror=e=>{$('#vmsg').textContent='마이크를 쓸 수 없는 환경이에요('+e.error+'). 입력창이나 버튼으로 같은 흐름을 씁니다.';};
+    r.onstart=()=>{$('#vmsg').textContent='듣는 중…';};r.start();}
+  catch(err){$('#vmsg').textContent='마이크를 쓸 수 없는 환경이에요. 입력창이나 버튼을 쓰세요.';}
+};
+
+/* ---------- controls ---------- */
+$('#themes').innerHTML=CFG.themes.map(t=>`<button data-id="${t.id}" title="${esc(t.line)}">${esc(t.name)}</button>`).join('');
+$('#modes').innerHTML=CFG.modes.map(m=>`<button data-id="${m.id}"><b>${esc(m.name)}</b><span>${esc(m.hint)}</span></button>`).join('')+'<button class="reset" id="resetBtn">처음 상태로</button>';
+$('#themes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.id===S.theme)return;hist.push(structuredClone(S));S.theme=b.dataset.id;S.zone=theme().zone;log('테마',`${theme().name}: ${theme().line}`,true);
+  if(S.mode){const m=S.mode;hist.pop();applyMode(m,'테마 변경');}else render();};
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id==='resetBtn'){hist.push(structuredClone(S));const th=S.theme;S=structuredClone(BASE);S.theme=th;S.zone=theme().zone;taps=0;changed=0;$('#log').innerHTML='<li class="empty">모드를 누르면 바뀐 장치가 순서대로 찍힙니다</li>';render();return;}applyMode(b.dataset.id);};
+const order=()=>CFG.modes.map(m=>m.id);
+const nextMode=via=>{const o=order();applyMode(o[(o.indexOf(S.mode)+1)%o.length],via);};
+$('#kMode').onclick=()=>nextMode('하드키');
+$('#kUndo').onclick=()=>pending?done(false):undo();
+$('#kVol').onclick=cycleZone;
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;
+  if(e.key==='1')nextMode('하드키'); else if(e.key==='2')(pending?done(false):undo()); else if(e.key==='3')cycleZone();
+  else if(e.key==='Enter'&&pending)done(true); else if(e.key==='Escape'&&pending)done(false);});
+$('#breakBtn').onclick=e=>{const b=e.currentTarget;const on=b.getAttribute('aria-pressed')!=='true';b.setAttribute('aria-pressed',on);$('#unit').classList.toggle('broken',on);
+  log('시뮬레이션',on?'차량 화면 고장 → 하드키로만 조작':'화면 복구',true);};
+// Air swipe / tap: pointer passing without press
+{const a=$('#air');let x0=null,t0=0,hold=null;
+ const flash=msg=>{a.classList.add('hit');a.textContent=msg;setTimeout(()=>{a.classList.remove('hit');a.textContent='Air swipe: 누르지 않고 이 칸을 좌→우로 빠르게 지나가면 다음 모드 · 가운데서 1초 머물면 Air tap(실행 확인)';},900);};
+ a.addEventListener('pointerenter',e=>{x0=e.clientX;t0=performance.now();});
+ a.addEventListener('pointermove',e=>{if(e.buttons)return;clearTimeout(hold);hold=setTimeout(()=>{if(pending){done(true);flash('Air tap → 실행');}else flash('Air tap: 확인할 카드가 없어요');},1000);});
+ a.addEventListener('pointerleave',e=>{clearTimeout(hold);if(x0==null)return;const dx=e.clientX-x0,dt=performance.now()-t0;const w=a.clientWidth;
+   if(dx>w*.6&&dt<700){nextMode('Air swipe');flash('Air swipe → 다음 모드');} x0=null;});
+}
+$('#nOld').addEventListener('input',e=>{e.target.value=e.target.value.replace(/[^0-9]/g,'');});
+
+buildSide(); buildTop(); S.zone=theme().zone; render();
+// #family-cinema 처럼 열면 그 테마·모드로 바로 시작(발표 리허설·캡처용)
+{const m=location.hash.slice(1).split('-');if(CFG.themes.some(t=>t.id===m[0])){S.theme=m[0];S.zone=theme().zone;render();}if(m[1]&&CFG.modes.some(x=>x.id===m[1]))applyMode(m[1]);}
+}
+</script>
+</body>
+</html>
