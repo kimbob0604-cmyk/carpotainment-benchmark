@@ -279,8 +279,8 @@ footer{width:min(96vw,calc((100vh - 230px)*16/9));padding:0 2px 22px;font-size:1
       <div class="sig" id="sig"><i></i><span id="sigTx">다음 교차로에서 좌회전</span></div>
       <div class="drive" id="drive" aria-label="주행 조작">
         <button data-k="L" aria-label="좌회전 예약"></button>
-        <button data-k="brake" class="pd brk">브레이크<small>↓</small></button>
-        <button data-k="gas" class="pd gas">가속<small>↑</small></button>
+        <button data-k="brake" class="pd brk">브레이크<small>누르면 −15 · ↓</small></button>
+        <button data-k="gas" class="pd gas">가속<small>누르면 +10 · ↑</small></button>
         <button data-k="R" aria-label="우회전 예약"></button>
         <button data-k="U" aria-label="U턴"></button>
       </div>
@@ -369,7 +369,7 @@ const owned = new Set(['base']); let buying = null;
 const pack = () => PACKS.find(x => x.id === S.pack);
 const ART_OF = { sleep: 0, cinema: 1, camp: 3, wash: 4, mood: 2 };   // 실제 홈 카드 순서: 폰 프로젝션·시네마·엔터테인먼트·게임·앱 센터·설정
 const hist = []; let pending = null, sleepT = null, sleepLeft = 0, toastT = null;
-const C = { road: 'inchon', s: 0, dir: 1, v: 0, gas: false, brake: false, turn: null, lastX: null, endWarn: false, arrived: false };
+const C = { road: 'inchon', s: 0, dir: 1, v: 0, tgt: 0, gas: false, brake: false, turn: null, lastX: null, endWarn: false, arrived: false };
 const theme = () => CFG.themes.find(t => t.id === S.theme), mode = id => CFG.modes.find(m => m.id === id);
 const snap = () => JSON.parse(JSON.stringify(S));
 
@@ -479,7 +479,7 @@ function setGear(g, src = '화면') {
   if (g === 'P' && C.v > 0.5) { toast('차가 멈춘 뒤에 P로 바꿀 수 있습니다'); log('주행', `${Math.round(C.v)}km/h에서 P 요청 → 거부`, true); return; }
   S.gear = g; C.gas = C.brake = false;
   log(src, g === 'D' ? '기어 D · 정차 전용 모드 잠금' : '기어 P · 잠금 해제', g === 'D');
-  if (g === 'D') { if (S.mode && PARKED.includes(S.mode)) toast(`${mode(S.mode).name} 모드를 멈췄습니다 · P에서 이어집니다`); else toast('가속(↑) · 브레이크(↓) · 방향(← →)으로 운전해 보세요'); S.view = 'nav'; }
+  if (g === 'D') { if (S.mode && PARKED.includes(S.mode)) toast(`${mode(S.mode).name} 모드를 멈췄습니다 · P에서 이어집니다`); else toast('가속을 누를 때마다 10km/h씩 빨라집니다 · 방향(← →)은 미리 예약'); S.view = 'nav'; }
   else { C.turn = null; if (S.mode && PARKED.includes(S.mode)) { S.view = 'mode'; toast(`${mode(S.mode).name} 모드를 이어서 실행합니다`); } else if (S.view === 'nav') S.view = 'home'; }
   render();
 }
@@ -552,9 +552,9 @@ let lastT = performance.now();
 function drive(t) {
   const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
   if (S.gear === 'D') {
-    if (C.gas) C.v += 14 * dt; else C.v -= 3 * dt;
-    if (C.brake) C.v -= 30 * dt;
-    C.v = Math.max(0, Math.min(60, C.v));
+    if (C.gas) C.tgt += 14 * dt; if (C.brake) C.tgt -= 30 * dt;
+    C.tgt = Math.max(0, Math.min(50, C.tgt));
+    C.v = C.v < C.tgt ? Math.min(C.tgt, C.v + 14 * dt) : Math.max(C.tgt, C.v - 30 * dt);
     const s0 = C.s, s1 = C.s + C.dir * C.v * PX * dt, lo = Math.min(s0, s1), hi = Math.max(s0, s1);
     let moved = false;
     if (C.turn) for (const x of XS) { if (x.id === C.lastX || (x.a !== C.road && x.b !== C.road)) continue;
@@ -566,10 +566,10 @@ function drive(t) {
       if (C.s <= 0 || C.s >= L) { C.s = Math.max(0, Math.min(L, C.s));
         const jx = !(RD[C.road].dest && C.dir > 0) && XS.find(x => x.id !== C.lastX && (x.a === C.road || x.b === C.road) && Math.abs((x.a === C.road ? x.sa : x.sb) - C.s) < 14);
         if (jx && tryTurn(jx, true)) { requestAnimationFrame(drive); return; }
-        C.v = 0;
+        C.v = 0; C.tgt = 0;
         if (RD[C.road].dest && C.dir > 0) { if (!C.arrived) { C.arrived = true; log('주행', '중앙광장 주차장 도착'); toast('중앙광장 주차장 도착 · 기어를 P로 바꾸면 공간 모드를 쓸 수 있습니다'); } }
-        else if (!C.endWarn) { C.endWarn = true; toast('길 끝입니다 · 방향(← →)을 정하거나 U턴하세요'); } } }
-  } else C.v = 0;
+        else if (!C.endWarn) { C.endWarn = true; toast('길 끝입니다 · 가속을 누르면 돌아 나갑니다'); } } }
+  } else { C.v = 0; C.tgt = 0; }
   // 지도 위 차 위치·방향, 속도, 남은 거리
   const [x, y] = at(C.road, C.s), h = head(C.road, C.s, C.dir), ang = Math.atan2(h[1], h[0]) * 180 / Math.PI + 90;
   $('#puck').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
@@ -645,8 +645,17 @@ $('#cYes').onclick = () => done(true); $('#cNo').onclick = () => done(false);
 const kMode = () => { const ids = CFG.modes.map(m => m.id).filter(id => S.gear === 'P' || !PARKED.includes(id)); const i = ids.indexOf(S.mode); applyMode(ids[(i + 1) % ids.length], '하드키'); };
 const kZone = () => { S.zone = ZONES[(ZONES.indexOf(S.zone) + 1) % ZONES.length]; log('하드키', `볼륨 존 → ${ZN[S.zone]}`); toast(`볼륨 존: ${ZN[S.zone]}`); render(); };
 $('#drive').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'L' || b.dataset.k === 'R') setTurn(b.dataset.k); else if (b.dataset.k === 'U') uTurn(); });
-['gas', 'brake'].forEach(k => { const b = $(`#drive [data-k="${k}"]`); const on = v => e => { e.preventDefault(); C[k] = v && S.gear === 'D'; };
-  b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, on(false))); });
+function press(k) {
+  if (S.gear !== 'D') { toast('기어를 D로 바꾸면 운전할 수 있습니다'); return; }
+  if (k === 'gas') { const L = RD[C.road].L, stuck = C.v < 1 && ((C.dir > 0 && C.s >= L - 1) || (C.dir < 0 && C.s <= 1));
+    if (stuck) { C.dir *= -1; C.arrived = false; C.endWarn = false; C.lastX = null; toast('방향을 돌려 다시 출발합니다'); log('주행', '길 끝에서 방향 전환'); }
+    C.tgt = Math.min(50, Math.max(C.tgt, C.v) + 10); }
+  else C.tgt = Math.max(0, Math.min(C.tgt, C.v) - 15);
+  C[k] = true;
+}
+['gas', 'brake'].forEach(k => { const b = $(`#drive [data-k="${k}"]`);
+  b.addEventListener('pointerdown', e => { e.preventDefault(); press(k); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, () => { C[k] = false; })); });
 document.addEventListener('keyup', e => { if (e.key === 'ArrowUp') C.gas = false; if (e.key === 'ArrowDown') C.brake = false; });
 requestAnimationFrame(drive);
 $('#kMode').onclick = kMode; $('#kUndo').onclick = () => undo('하드키'); $('#kZone').onclick = kZone;
@@ -656,7 +665,7 @@ document.addEventListener('keydown', e => { if (e.target.closest?.('input')) ret
   if (e.key === '1') kMode(); else if (e.key === '2') undo('하드키'); else if (e.key === '3') kZone();
   else if (e.key === 'p' || e.key === 'P') setGear('P', '키보드'); else if (e.key === 'd' || e.key === 'D') setGear('D', '키보드');
   else if (e.key === 'Escape') { $('#vsheet').classList.remove('on'); done(false); }
-  else if (e.key.startsWith('Arrow') && S.gear === 'D') { e.preventDefault(); if (e.key === 'ArrowUp') C.gas = true; else if (e.key === 'ArrowDown') C.brake = true; else setTurn(e.key === 'ArrowLeft' ? 'L' : 'R'); }
+  else if (e.key.startsWith('Arrow') && S.gear === 'D') { e.preventDefault(); if (e.key === 'ArrowUp') { if (!e.repeat) press('gas'); } else if (e.key === 'ArrowDown') { if (!e.repeat) press('brake'); } else setTurn(e.key === 'ArrowLeft' ? 'L' : 'R'); }
   else if ((e.key === 'u' || e.key === 'U') && S.gear === 'D') uTurn(); });
 const tick = () => { const d = new Date(); $('#clock').textContent = d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
   $('#date').textContent = d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }); }; tick(); setInterval(tick, 15000);
