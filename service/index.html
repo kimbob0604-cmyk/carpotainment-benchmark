@@ -664,10 +664,10 @@ function renderPacks() {
   $('#ppacks').innerHTML = `<div class="ph"><b>테마 팩</b><span>공간 모드 타일·시동 화면·강조 색이 함께 바뀝니다 · 적용도 UNDO로 되돌릴 수 있음</span></div>` + PACKS.map(x => {
     const cur = S.pack === x.id, has = owned.has(x.id), busy = buying === x.id;
     const pv = x.preview ? `style="background-image:url(${x.preview})"` : `style="background:linear-gradient(135deg,${x.color}33,#0b0d10)"`;
-    const pvTx = x.id === 'base' ? 'CAR:POTAINMENT 기본 화면' : x.preview ? '' : x.slot ? `팀이 확보한 이미지를 ${x.slot}에 넣고 다시 빌드하면 표시` : '실제 테마 이미지는 발표장 로컬판에서 표시(저작권)';
+    const pvTx = x.id === 'base' ? 'CAR:POTAINMENT 기본 화면' : x.preview ? '' : '실제 테마 이미지는 발표장 로컬판에서 표시(저작권)';
     return `<div class="pack ${cur ? 'cur' : ''}"><div class="pv" ${pv}>${pvTx}</div><div class="pb"><b>${x.name}</b><span>${x.by}</span><span>${x.price}</span>
       <div class="row">${cur ? '<span>적용 중</span>' : has ? `<button class="btn" data-apply="${x.id}">적용</button>` : busy ? '<div class="bar"><i id="pbar"></i></div><span>구매 중</span>' : `<button class="btn g" data-buy="${x.id}">구매</button>`}</div></div></div>`; }).join('') +
-    `<div class="pnote">${art ? '캐릭터 이미지는 현대자동차그룹 뉴스룸 보도 사진(2026.02.23) 속 실제 테마 화면을 잘라 그대로 쓴 것입니다. © Nintendo / Creatures Inc. / GAME FREAK inc. · 비상업 수업 자료.' + (PACKS.some(x => x.slot) ? ' 치이카와 테마는 우리 조의 가상 제휴안이며 실제 제휴·출시 상품이 아닙니다.' : '') : '공개판에는 저작권 때문에 캐릭터 이미지를 넣지 않았습니다. 발표장에서는 로컬 파일(demo/service_local.html)로 실제 테마 화면을 보여 줍니다.'} 가격은 보도 기준이며 구매는 시연용입니다.</div>`;
+    `<div class="pnote">${art ? '캐릭터 이미지는 현대자동차그룹 뉴스룸 보도 사진(2026.02.23) 속 실제 테마 화면을 잘라 그대로 쓴 것입니다. © Nintendo / Creatures Inc. / GAME FREAK inc. · 비상업 수업 자료.' : '공개판에는 저작권 때문에 캐릭터 이미지를 넣지 않았습니다. 발표장에서는 로컬 파일(demo/service_local.html)로 실제 테마 화면을 보여 줍니다.'} 가격은 보도 기준이며 구매는 시연용입니다.</div>`;
 }
 function buyPack(id) {
   if (buying) return; buying = id; render(); requestAnimationFrame(() => { const b = $('#pbar'); if (b) b.style.width = '100%'; });
