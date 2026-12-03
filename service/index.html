@@ -250,7 +250,7 @@ footer{width:min(96vw,calc((100vh - 230px)*16/9));padding:0 2px 22px;font-size:1
         <text class="lab" x="880" y="560">정릉천</text>
         <g id="roads" fill="none" stroke="none"></g>
         <!-- 내 차 -->
-        <g id="puck" transform="translate(392 470)"><circle r="26" fill="#9db7ff22"/><circle r="15" fill="#1a2232" stroke="#9db7ff" stroke-width="2"/><path d="M0 -8 L6 6 L0 3 L-6 6 Z" fill="#9db7ff"/></g>
+        <g id="puck" transform="translate(409 418)"><circle r="26" fill="#9db7ff22"/><circle r="15" fill="#1a2232" stroke="#9db7ff" stroke-width="2"/><path d="M0 -8 L6 6 L0 3 L-6 6 Z" fill="#9db7ff"/></g>
       </svg>
       <div class="mtag"><i></i>성북구 안암동<span id="mstate">정차 중 · 공간 모드 사용 가능</span></div>
       <div class="spd"><span id="spd">0</span><small>km/h</small><span class="lim">50</span></div>
@@ -496,7 +496,7 @@ ROADS.forEach((a, i) => ROADS.slice(i + 1).forEach(b => { let best = null;
   if (best) XS.push({ id: a.id + '/' + b.id, a: a.id, b: b.id, sa: best.sa, sb: best.sb }); }));
 const at = (r, s) => { const P = RD[r].pts, k = Math.max(0, Math.min(P.length - 1, s / STEP)), i = Math.floor(k), f = k - i, A = P[i], B = P[Math.min(i + 1, P.length - 1)]; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; };
 const head = (r, s, dir) => { const a = at(r, s - 4 * dir), b = at(r, s + 4 * dir), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
-{ const P = RD.inchon.pts; let bi = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - 392, p[1] - 470); if (d < bd) { bd = d; bi = i; } }); C.s = bi * STEP; }
+{ const P = RD.inchon.pts; let bi = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - 409, p[1] - 418); if (d < bd) { bd = d; bi = i; } }); C.s = bi * STEP; }
 const JX = XS.find(x => x.a === 'inchon' && x.b === 'campus'), KM = 1.1 / ((RD.inchon.pts.length && (JX.sa - C.s)) + RD.campus.L);
 // 교차로에서 예약 방향으로 갈아타기
 function tryTurn(x, atEnd) {
