@@ -596,7 +596,7 @@ requestAnimationFrame(drive);
 $('#kMode').onclick = kMode; $('#kUndo').onclick = () => undo('하드키'); $('#kZone').onclick = kZone;
 $('#breakBtn').onclick = () => { S.broken = !S.broken; $('#breakBtn').setAttribute('aria-pressed', S.broken); $('#broken').classList.toggle('on', S.broken);
   log('시뮬레이션', S.broken ? '화면 고장 → 하드키로만 조작' : '화면 복구', true); render(); };
-document.addEventListener('keydown', e => { if (e.target.closest('input')) return;
+document.addEventListener('keydown', e => { if (e.target.closest?.('input')) return;
   if (e.key === '1') kMode(); else if (e.key === '2') undo('하드키'); else if (e.key === '3') kZone();
   else if (e.key === 'p' || e.key === 'P') setGear('P', '키보드'); else if (e.key === 'd' || e.key === 'D') setGear('D', '키보드');
   else if (e.key === 'Escape') { $('#vsheet').classList.remove('on'); done(false); }
