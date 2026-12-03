@@ -73,6 +73,20 @@ button:focus-visible{outline:2px solid #fff;outline-offset:2px;border-radius:6px
 .mnote{position:absolute;left:1.2cqw;bottom:1cqw;font-size:.85cqw;color:#5d6670}
 .spd{position:absolute;left:1.2cqw;bottom:3cqw;display:none;font:300 3.4cqw/1 Inter,sans-serif}.spd small{font-size:1cqw;color:var(--mute);margin-left:.4cqw}
 .driving .spd{display:block}
+.spd .lim{display:inline-grid;place-items:center;width:2.6cqw;height:2.6cqw;margin-left:1cqw;border-radius:50%;border:.35cqw solid #d8373a;background:#fff;color:#111;font:700 1cqw Inter,sans-serif;vertical-align:.6cqw}
+.drive{position:absolute;left:50%;bottom:1.2cqw;transform:translateX(-50%);display:none;align-items:flex-end;gap:.7cqw;padding:.8cqw;border-radius:1.4cqw;background:#0b0f15e8;border:1px solid #ffffff18;backdrop-filter:blur(6px)}
+.driving .drive{display:flex}
+.drive button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2cqw;min-width:6cqw;height:5.4cqw;border-radius:1cqw;background:#1b222b;font-size:.95cqw;color:#cfd6de;user-select:none;-webkit-user-select:none;touch-action:none}
+.drive button svg{width:1.6cqw;height:1.6cqw}
+.drive button.on{background:#ffcf6b;color:#0b0d10}
+.drive .pd{height:7cqw;min-width:7cqw;font-size:1.05cqw;font-weight:700}
+.drive .pd.gas{background:#24324a;color:#cfe0ff}.drive .pd.gas.on{background:var(--ac);color:#0b0d10}
+.drive .pd.brk.on{background:#d8373a;color:#fff}
+.sig{position:absolute;left:50%;top:1.2cqw;transform:translateX(-50%);display:none;align-items:center;gap:.6cqw;padding:.5cqw 1.1cqw;border-radius:99cqw;background:#2a2310;border:1px solid #6b5520;color:#ffcf6b;font-size:1.05cqw}
+.sig.on{display:flex}.sig i{width:.8cqw;height:.8cqw;border-radius:50%;background:#ffcf6b;animation:bl .5s steps(2) infinite}
+@keyframes bl{50%{opacity:0}}
+.screen[data-view=nav] .route{top:auto;bottom:1.2cqw}.driving .route{display:none}
+.driving .mtag{max-width:46%}
 /* 모드 화면 */
 .modev{position:absolute;inset:0;display:none;grid-template-columns:1.05fr 1fr;gap:2cqw;padding:2cqw 2.6cqw;background:radial-gradient(90% 90% at 25% 30%,color-mix(in srgb,var(--mood) 20%,#0e1218),#0b0d11 70%);animation:fin .35s ease both}
 @keyframes fin{from{opacity:0}}
@@ -211,9 +225,9 @@ footer{width:min(96vw,calc((100vh - 230px)*16/9));padding:0 2px 22px;font-size:1
           <path d="M330 640 C360 520 400 450 420 380 C440 300 450 190 430 40" stroke="#2c333d" stroke-width="22"/>
           <path d="M330 640 C360 520 400 450 420 380 C440 300 450 190 430 40" stroke="#3a434f" stroke-width="2" stroke-dasharray="14 12"/>
           <path d="M0 470 C200 455 330 440 420 432 C560 420 760 410 1000 395" stroke="#2c333d" stroke-width="18"/>
-          <path d="M140 640 C190 560 240 500 300 452" stroke="#262c35" stroke-width="10"/>
-          <path d="M360 430 C350 360 360 300 380 250" stroke="#262c35" stroke-width="8"/>
-          <path d="M700 70 C740 140 760 200 770 260 C780 320 790 380 795 420" stroke="#262c35" stroke-width="10"/>
+          <path d="M140 640 C190 560 240 500 300 446" stroke="#262c35" stroke-width="10"/>
+          <path d="M360 437 C350 360 360 300 380 250" stroke="#262c35" stroke-width="8"/>
+          <path d="M690 42 C735 120 760 200 770 260 C780 320 790 380 797 409" stroke="#262c35" stroke-width="10"/>
           <path d="M430 40 C560 30 700 40 1000 60" stroke="#2c333d" stroke-width="16"/>
         </g>
         <!-- 경로 -->
@@ -234,12 +248,21 @@ footer{width:min(96vw,calc((100vh - 230px)*16/9));padding:0 2px 22px;font-size:1
         <text class="lab r" transform="translate(352 372) rotate(-76)">참살이길</text>
         <text class="lab r" x="560" y="30">종암로</text>
         <text class="lab" x="880" y="560">정릉천</text>
+        <g id="roads" fill="none" stroke="none"></g>
         <!-- 내 차 -->
         <g id="puck" transform="translate(392 470)"><circle r="26" fill="#9db7ff22"/><circle r="15" fill="#1a2232" stroke="#9db7ff" stroke-width="2"/><path d="M0 -8 L6 6 L0 3 L-6 6 Z" fill="#9db7ff"/></g>
       </svg>
       <div class="mtag"><i></i>성북구 안암동<span id="mstate">정차 중 · 공간 모드 사용 가능</span></div>
-      <div class="spd" id="spd">32<small>km/h</small></div>
-      <div class="route"><b>고려대학교 중앙광장</b><span>안암역 → 인촌로 → 캠퍼스</span><div class="eta"><span>4분</span><span>1.1km</span><em>도착 12:04</em></div></div>
+      <div class="spd"><span id="spd">0</span><small>km/h</small><span class="lim">50</span></div>
+      <div class="sig" id="sig"><i></i><span id="sigTx">다음 교차로에서 좌회전</span></div>
+      <div class="drive" id="drive" aria-label="주행 조작">
+        <button data-k="L" aria-label="좌회전 예약"></button>
+        <button data-k="brake" class="pd brk">브레이크<small>↓</small></button>
+        <button data-k="gas" class="pd gas">가속<small>↑</small></button>
+        <button data-k="R" aria-label="우회전 예약"></button>
+        <button data-k="U" aria-label="U턴"></button>
+      </div>
+      <div class="route"><b>고려대학교 중앙광장</b><span id="rtTx">안암역 → 인촌로 → 캠퍼스</span><div class="eta"><span id="rtMin">4분</span><span id="rtKm">1.1km</span><em id="rtArr">도착 예정</em></div></div>
       <div class="mnote">설명용 약도 · 실제 지도 아님</div>
     </div>
 
@@ -302,7 +325,7 @@ footer{width:min(96vw,calc((100vh - 230px)*16/9));padding:0 2px 22px;font-size:1
   <div class="sim"><button id="breakBtn" aria-pressed="false">화면 고장 시뮬레이션</button></div>
 </div>
 <div class="logw"><h6>변경 로그</h6><div class="log" id="log"><span>아직 바뀐 것이 없습니다</span></div></div>
-<footer>모드별 수치는 우리 조 제안값이며 실제 차량 사양이 아닙니다(덱 30쪽과 같은 설정 파일). 지도는 성북구 안암동 고려대 주변을 단순화한 약도입니다. 키보드: 1 모드 · 2 되돌리기 · 3 볼륨 존 · P/D 기어</footer>
+<footer>모드별 수치는 우리 조 제안값이며 실제 차량 사양이 아닙니다(덱 30쪽과 같은 설정 파일). 지도는 성북구 안암동 고려대 주변을 단순화한 약도입니다. 키보드: 1 모드 · 2 되돌리기 · 3 볼륨 존 · P/D 기어 · 주행 중 ↑ 가속 · ↓ 브레이크 · ← → 방향 예약 · U 유턴</footer>
 
 <script>
 {
@@ -317,7 +340,8 @@ const ZN = { driver: '운전석', front: '1열', rear: '2열', all: '전체' }, 
 const BASE = { recline: 0, slide: 0, rotate: false, rearFlat: false, massage: '끔', glass: 0, pattern: false, light: { color: '#F1F3F5', level: 30, label: '기본 30%' }, display: false,
   audio: { label: '라디오', vol: 4 }, climate: { temp: 22, fan: 2, recirc: false }, windows: 'closed', sunroof: 'closed', mirrors: false, screen: '홈' };
 const S = { theme: 'family', zone: 'all', gear: 'P', mode: null, view: 'home', broken: false, tR: 22, seatHeat: false, ...structuredClone(BASE) };
-const hist = []; let pending = null, sleepT = null, sleepLeft = 0, toastT = null, puckT = null;
+const hist = []; let pending = null, sleepT = null, sleepLeft = 0, toastT = null;
+const C = { road: 'inchon', s: 0, dir: 1, v: 0, gas: false, brake: false, turn: null, lastX: null, endWarn: false, arrived: false };
 const theme = () => CFG.themes.find(t => t.id === S.theme), mode = id => CFG.modes.find(m => m.id === id);
 const snap = () => JSON.parse(JSON.stringify(S));
 
@@ -418,12 +442,12 @@ function applyModeView() { const m = mode(S.mode); $('#mvName').textContent = `$
 
 /* ── 기어: D에서 정차 전용 모드 잠금 ── */
 function setGear(g, src = '화면') {
-  if (S.gear === g) return; S.gear = g;
+  if (S.gear === g) return;
+  if (g === 'P' && C.v > 0.5) { toast('차가 멈춘 뒤에 P로 바꿀 수 있습니다'); log('주행', `${Math.round(C.v)}km/h에서 P 요청 → 거부`, true); return; }
+  S.gear = g; C.gas = C.brake = false;
   log(src, g === 'D' ? '기어 D · 정차 전용 모드 잠금' : '기어 P · 잠금 해제', g === 'D');
-  clearInterval(puckT);
-  if (g === 'D') { const path = $('#route'), L = path.getTotalLength(); let d = 0; puckT = setInterval(() => { d = (d + 4) % L; const pt = path.getPointAtLength(d); $('#puck').setAttribute('transform', `translate(${pt.x} ${pt.y})`); }, 60);
-    if (S.mode && PARKED.includes(S.mode)) toast(`${mode(S.mode).name} 모드를 멈췄습니다 · P에서 이어집니다`); }
-  else $('#puck').setAttribute('transform', 'translate(392 470)');
+  if (g === 'D') { if (S.mode && PARKED.includes(S.mode)) toast(`${mode(S.mode).name} 모드를 멈췄습니다 · P에서 이어집니다`); else toast('가속(↑) · 브레이크(↓) · 방향(← →)으로 운전해 보세요'); S.view = 'nav'; }
+  else { C.turn = null; if (S.mode && PARKED.includes(S.mode)) { S.view = 'mode'; toast(`${mode(S.mode).name} 모드를 이어서 실행합니다`); } else if (S.view === 'nav') S.view = 'home'; }
   render();
 }
 
@@ -453,6 +477,82 @@ function ask(q, go) {
 function done(ok, silent) { if (!pending) return; clearInterval(pending.iv); const g = pending.go; pending = null; $('#confirm').classList.remove('on');
   if (ok) g(); else if (!silent) { log('음성', '확인 카드에서 취소 → 실행 안 함', true); toast('취소했습니다'); } }
 
+/* ── 주행: 지도에 그린 도로선을 따라 달리고, 교차로에서 예약한 방향으로 돈다 ── */
+const ROADS = [
+  { id: 'inchon', name: '인촌로', d: 'M330 640 C360 520 400 450 420 380 C440 300 450 190 430 40' },
+  { id: 'korea', name: '고려대로', d: 'M0 470 C200 455 330 440 420 432 C560 420 760 410 1000 395' },
+  { id: 'side', name: '보문동 방면 길', d: 'M140 640 C190 560 240 500 300 446' },
+  { id: 'cham', name: '참살이길', d: 'M360 437 C350 360 360 300 380 250' },
+  { id: 'east', name: '이공계캠퍼스 옆길', d: 'M690 42 C735 120 760 200 770 260 C780 320 790 380 797 409' },
+  { id: 'jong', name: '종암로', d: 'M430 40 C560 30 700 40 1000 60' },
+  { id: 'campus', name: '캠퍼스 진입로', d: 'M420 380 C428 350 434 330 470 318 C520 300 560 260 586 196', dest: true },
+];
+const STEP = 3, PX = 1.6;   // 표본 간격(px), 1km/h당 초당 이동 px(시연용 축척)
+const RD = {}; const XS = [];
+ROADS.forEach(r => { const el = document.createElementNS('http://www.w3.org/2000/svg', 'path'); el.setAttribute('d', r.d); $('#roads').appendChild(el);
+  const L = el.getTotalLength(), pts = []; for (let t = 0; t <= L; t += STEP) { const q = el.getPointAtLength(t); pts.push([q.x, q.y]); } RD[r.id] = { ...r, L: (pts.length - 1) * STEP, pts }; });
+ROADS.forEach((a, i) => ROADS.slice(i + 1).forEach(b => { let best = null;
+  RD[a.id].pts.forEach((p, ia) => RD[b.id].pts.forEach((q, ib) => { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < 13 && (!best || d < best.d)) best = { d, sa: ia * STEP, sb: ib * STEP }; }));
+  if (best) XS.push({ id: a.id + '/' + b.id, a: a.id, b: b.id, sa: best.sa, sb: best.sb }); }));
+const at = (r, s) => { const P = RD[r].pts, k = Math.max(0, Math.min(P.length - 1, s / STEP)), i = Math.floor(k), f = k - i, A = P[i], B = P[Math.min(i + 1, P.length - 1)]; return [A[0] + (B[0] - A[0]) * f, A[1] + (B[1] - A[1]) * f]; };
+const head = (r, s, dir) => { const a = at(r, s - 4 * dir), b = at(r, s + 4 * dir), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+{ const P = RD.inchon.pts; let bi = 0, bd = 1e9; P.forEach((p, i) => { const d = Math.hypot(p[0] - 392, p[1] - 470); if (d < bd) { bd = d; bi = i; } }); C.s = bi * STEP; }
+const JX = XS.find(x => x.a === 'inchon' && x.b === 'campus'), KM = 1.1 / ((RD.inchon.pts.length && (JX.sa - C.s)) + RD.campus.L);
+// 교차로에서 예약 방향으로 갈아타기
+function tryTurn(x, atEnd) {
+  // 들어오는 방향 기준으로 직진·갈아탈 길(양방향)을 비교해 가장 오른쪽/왼쪽 후보를 고른다. 갈라지는 길(예: 캠퍼스 진입로)도 판정됨
+  const mine = x.a === C.road ? x.sa : x.sb, other = x.a === C.road ? x.b : x.a, so = x.a === C.road ? x.sb : x.sa;
+  const vec = (r, s0, s1) => { const a = at(r, s0), b = at(r, s1), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [(b[0] - a[0]) / l, (b[1] - a[1]) / l]; };
+  const hin = vec(C.road, mine - C.dir * 30, mine), opts = [];
+  if (mine + C.dir * 20 > 0 && mine + C.dir * 20 < RD[C.road].L) opts.push({ keep: true, v: vec(C.road, mine, mine + C.dir * 50) });
+  [1, -1].forEach(dir => { if ((dir > 0 && RD[other].L - so < 12) || (dir < 0 && so < 12)) return; opts.push({ dir, v: vec(other, so, so + dir * 50) }); });
+  const sc = o => hin[0] * o.v[1] - hin[1] * o.v[0];   // 화면 좌표(y 아래)에서 +는 오른쪽
+  const cand = opts.filter(o => hin[0] * o.v[0] + hin[1] * o.v[1] > -.6).sort((a, b) => C.turn === 'R' ? sc(b) - sc(a) : sc(a) - sc(b));
+  let pick;
+  if (!C.turn) pick = opts.filter(o => !o.keep).sort((a, b) => (hin[0] * b.v[0] + hin[1] * b.v[1]) - (hin[0] * a.v[0] + hin[1] * a.v[1]))[0];   // 길 끝: 가장 곧게 이어지는 길
+  else { pick = cand[0]; if (!pick || pick.keep || (!atEnd && (C.turn === 'R' ? sc(pick) < .05 : sc(pick) > -.05))) return false; }
+  if (!pick || pick.keep) return false;
+  C.road = other; C.s = so; C.dir = pick.dir; C.lastX = x.id; C.endWarn = false;
+  log('주행', `${C.turn ? (C.turn === 'L' ? '좌회전' : '우회전') : '이어서 진행'} → ${RD[other].name}`); C.turn = null; return true;
+}
+let lastT = performance.now();
+function drive(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+  if (S.gear === 'D') {
+    if (C.gas) C.v += 14 * dt; else C.v -= 3 * dt;
+    if (C.brake) C.v -= 30 * dt;
+    C.v = Math.max(0, Math.min(60, C.v));
+    const s0 = C.s, s1 = C.s + C.dir * C.v * PX * dt, lo = Math.min(s0, s1), hi = Math.max(s0, s1);
+    let moved = false;
+    if (C.turn) for (const x of XS) { if (x.id === C.lastX || (x.a !== C.road && x.b !== C.road)) continue;
+      const sx = x.a === C.road ? x.sa : x.sb, near = C.v < 1 && Math.abs(sx - C.s) < 14;
+      if ((sx >= lo && sx <= hi) || near) { if (tryTurn(x)) { moved = true; break; } } }
+    if (!moved) { C.s = s1;
+      if (C.lastX) { const x = XS.find(y => y.id === C.lastX), sx = x && (x.a === C.road ? x.sa : x.b === C.road ? x.sb : null); if (sx == null || Math.abs(sx - C.s) > 16) C.lastX = null; }
+      const L = RD[C.road].L;
+      if (C.s <= 0 || C.s >= L) { C.s = Math.max(0, Math.min(L, C.s));
+        const jx = !(RD[C.road].dest && C.dir > 0) && XS.find(x => x.id !== C.lastX && (x.a === C.road || x.b === C.road) && Math.abs((x.a === C.road ? x.sa : x.sb) - C.s) < 14);
+        if (jx && tryTurn(jx, true)) { requestAnimationFrame(drive); return; }
+        C.v = 0;
+        if (RD[C.road].dest && C.dir > 0) { if (!C.arrived) { C.arrived = true; log('주행', '중앙광장 주차장 도착'); toast('중앙광장 주차장 도착 · 기어를 P로 바꾸면 공간 모드를 쓸 수 있습니다'); } }
+        else if (!C.endWarn) { C.endWarn = true; toast('길 끝입니다 · 방향(← →)을 정하거나 U턴하세요'); } } }
+  } else C.v = 0;
+  // 지도 위 차 위치·방향, 속도, 남은 거리
+  const [x, y] = at(C.road, C.s), h = head(C.road, C.s, C.dir), ang = Math.atan2(h[1], h[0]) * 180 / Math.PI + 90;
+  $('#puck').setAttribute('transform', `translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${ang.toFixed(1)})`);
+  $('#spd').textContent = Math.round(C.v);
+  let rem = null;
+  if (C.road === 'campus' && C.dir > 0) rem = RD.campus.L - C.s; else if (C.road === 'inchon' && C.dir > 0 && C.s <= JX.sa) rem = JX.sa - C.s + RD.campus.L;
+  if (rem != null) { const km = Math.max(0, rem * KM); $('#rtKm').textContent = km.toFixed(1) + 'km'; $('#rtMin').textContent = Math.max(1, Math.round(km / Math.max(C.v, 20) * 60)) + '분'; $('#rtTx').textContent = C.arrived && rem < 1 ? '도착했습니다' : '안암역 → 인촌로 → 캠퍼스'; }
+  else { $('#rtTx').textContent = '경로를 벗어났습니다 · 인촌로로 돌아가면 다시 안내'; $('#rtKm').textContent = '—'; $('#rtMin').textContent = ''; }
+  $('#mstate').textContent = S.gear === 'D' ? `${RD[C.road].name} · ${Math.round(C.v)}km/h${C.v > 0 ? ' · 정차 전용 모드 잠김' : ''}` : (C.arrived ? '중앙광장 주차장 · 정차 중 · 공간 모드 사용 가능' : '정차 중 · 공간 모드 사용 가능');
+  $('#sig').classList.toggle('on', !!C.turn && S.gear === 'D'); if (C.turn) $('#sigTx').textContent = `다음 교차로에서 ${C.turn === 'L' ? '좌회전' : '우회전'}`;
+  $$('#drive [data-k]').forEach(b => b.classList.toggle('on', (b.dataset.k === 'gas' && C.gas) || (b.dataset.k === 'brake' && C.brake) || b.dataset.k === C.turn));
+  requestAnimationFrame(drive);
+}
+function setTurn(k) { if (S.gear !== 'D') return; C.turn = C.turn === k ? null : k; if (C.turn) log('주행', `방향지시등 ${k === 'L' ? '왼쪽' : '오른쪽'}`); }
+function uTurn() { if (S.gear !== 'D') return; if (C.v > 8) { toast('속도를 8km/h 아래로 줄인 뒤 U턴하세요'); return; } C.dir *= -1; C.endWarn = false; C.lastX = null; C.arrived = false; log('주행', 'U턴'); }
+
 /* ── 화면 구성 ── */
 $('#themes').innerHTML = $('#themes2').innerHTML = CFG.themes.map(t => `<button data-t="${t.id}">${t.name}</button>`).join('');
 $('#tiles').innerHTML = CFG.modes.map(m => `<button class="tile ${PARKED.includes(m.id) ? 'pk' : ''}" data-m="${m.id}">${I(ICON[m.id])}<b>${m.name}</b><small>${m.hint}</small><span class="lk">${LOCK}</span></button>`).join('');
@@ -460,6 +560,8 @@ $('#mtable').innerHTML = `<thead><tr><th>모드</th>${Object.keys(CFG.modes[0].s
 const TABS = [['home', '홈', '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'], ['nav', '내비', '<path d="M12 2l7 19-7-4-7 4z"/>'], ['modes', '공간 모드', '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>'],
   ['climate', '공조', '<path d="M12 2v20M4.9 7l14.2 10M4.9 17L19.1 7"/>'], ['vehicle', '차량', '<rect x="3" y="9" width="18" height="8" rx="3"/><path d="M6 9l2-4h8l2 4"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/>']];
 $('#tabs').innerHTML = TABS.map(([v, n, d]) => `<button data-v="${v}">${I(d)}${n}</button>`).join('');
+{ const A = { L: ['<path d="M9 6l-6 6 6 6"/><path d="M3 12h11a6 6 0 0 1 6 6v2"/>', '좌회전'], R: ['<path d="M15 6l6 6-6 6"/><path d="M21 12H10a6 6 0 0 0-6 6v2"/>', '우회전'], U: ['<path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-2"/>', 'U턴'] };
+  Object.entries(A).forEach(([k, [d, t]]) => { $(`#drive [data-k="${k}"]`).innerHTML = `${I(d)}${t}`; }); }
 $('#chips').innerHTML = ['창문 올려줘', '영화 보여줘', '잠깐 잘래', '세차할 거야', '분위기 바꿔줘', '추워'].map(t => `<button type="button">${t}</button>`).join('');
 
 /* ── 이벤트 ── */
@@ -486,13 +588,20 @@ $('#cYes').onclick = () => done(true); $('#cNo').onclick = () => done(false);
 // 하드키: 화면이 고장 나도 동작
 const kMode = () => { const ids = CFG.modes.map(m => m.id).filter(id => S.gear === 'P' || !PARKED.includes(id)); const i = ids.indexOf(S.mode); applyMode(ids[(i + 1) % ids.length], '하드키'); };
 const kZone = () => { S.zone = ZONES[(ZONES.indexOf(S.zone) + 1) % ZONES.length]; log('하드키', `볼륨 존 → ${ZN[S.zone]}`); toast(`볼륨 존: ${ZN[S.zone]}`); render(); };
+$('#drive').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; if (b.dataset.k === 'L' || b.dataset.k === 'R') setTurn(b.dataset.k); else if (b.dataset.k === 'U') uTurn(); });
+['gas', 'brake'].forEach(k => { const b = $(`#drive [data-k="${k}"]`); const on = v => e => { e.preventDefault(); C[k] = v && S.gear === 'D'; };
+  b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => b.addEventListener(ev, on(false))); });
+document.addEventListener('keyup', e => { if (e.key === 'ArrowUp') C.gas = false; if (e.key === 'ArrowDown') C.brake = false; });
+requestAnimationFrame(drive);
 $('#kMode').onclick = kMode; $('#kUndo').onclick = () => undo('하드키'); $('#kZone').onclick = kZone;
 $('#breakBtn').onclick = () => { S.broken = !S.broken; $('#breakBtn').setAttribute('aria-pressed', S.broken); $('#broken').classList.toggle('on', S.broken);
   log('시뮬레이션', S.broken ? '화면 고장 → 하드키로만 조작' : '화면 복구', true); render(); };
 document.addEventListener('keydown', e => { if (e.target.closest('input')) return;
   if (e.key === '1') kMode(); else if (e.key === '2') undo('하드키'); else if (e.key === '3') kZone();
   else if (e.key === 'p' || e.key === 'P') setGear('P', '키보드'); else if (e.key === 'd' || e.key === 'D') setGear('D', '키보드');
-  else if (e.key === 'Escape') { $('#vsheet').classList.remove('on'); done(false); } });
+  else if (e.key === 'Escape') { $('#vsheet').classList.remove('on'); done(false); }
+  else if (e.key.startsWith('Arrow') && S.gear === 'D') { e.preventDefault(); if (e.key === 'ArrowUp') C.gas = true; else if (e.key === 'ArrowDown') C.brake = true; else setTurn(e.key === 'ArrowLeft' ? 'L' : 'R'); }
+  else if ((e.key === 'u' || e.key === 'U') && S.gear === 'D') uTurn(); });
 const tick = () => { const d = new Date(); $('#clock').textContent = d.toLocaleTimeString('ko-KR', { hour: '2-digit', minute: '2-digit', hour12: false });
   $('#date').textContent = d.toLocaleDateString('ko-KR', { month: 'long', day: 'numeric', weekday: 'long' }); }; tick(); setInterval(tick, 15000);
 // 주소 뒤 #family-cinema 처럼 붙이면 그 상태로 시작
